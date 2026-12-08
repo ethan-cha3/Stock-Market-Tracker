@@ -1,81 +1,47 @@
 const INVOKE_URL = import.meta.env.VITE_API_INVOKE_URL;
 
+// Fetches JSON and throws on non-2xx responses so callers' try/catch handles failures.
+const fetchJSON = async (path: string, init?: RequestInit) => {
+  const response = await fetch(`${INVOKE_URL}${path}`, init);
+  if (!response.ok) {
+    const errorBody = await response.text().catch(() => "");
+    throw new Error(
+      `Request to ${path} failed with ${response.status}: ${errorBody}`
+    );
+  }
+  return response.json();
+};
+
+const sendJSON = (path: string, method: string, body: unknown) =>
+  fetchJSON(path, {
+    method,
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+
 export const searchStocks = async (query: string) => {
-  const response = await fetch(
-    `${INVOKE_URL}/search?query=${encodeURIComponent(query)}`
-  );
-  const data = await response.json();
-  return data.result;
+  const data = await fetchJSON(`/search?query=${encodeURIComponent(query)}`);
+  return Array.isArray(data?.result) ? data.result : [];
 };
 
-export const getStockInfo = async (query: string) => {
-  const response = await fetch(
-    `${INVOKE_URL}/get?symbol=${encodeURIComponent(query)}`
+export const getStockInfo = (symbol: string) =>
+  fetchJSON(`/get?symbol=${encodeURIComponent(symbol)}`);
+
+export const getStockList = async (username: string): Promise<string[]> => {
+  const data = await fetchJSON(
+    `/getstocklist?username=${encodeURIComponent(username)}`
   );
-  const data = await response.json();
-  return data;
-};
-
-export const getStockList = async (query: string) => {
-  const response = await fetch(
-    `${INVOKE_URL}/getstocklist?username=${encodeURIComponent(query)}`
-  );
-  const data = await response.json();
-  return data;
-};
-
-export const addStockAPI = async (username: string, query: string) => {
-  const requestBody = {
-    username: username,
-    symbol: query,
-  };
-
-  const response = await fetch(`${INVOKE_URL}/addstock`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(requestBody),
-  });
-
-  if (!response.ok) {
-    const errorData = await response.json();
-    console.error("Error adding stock:", errorData);
-    throw new Error("Failed to add stock");
+  if (!Array.isArray(data)) {
+    throw new Error("Unexpected stock list response");
   }
-
-  const responseData = await response.json();
-  return responseData;
-};
-
-export const deleteStockAPI = async (username: string, query: string) => {
-  const requestBody = {
-    username: username,
-    symbol: query,
-  };
-
-  const response = await fetch(`${INVOKE_URL}/deletestock`, {
-    method: "DELETE",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(requestBody),
-  });
-
-  if (!response.ok) {
-    const errorData = await response.json();
-    console.error("Error deleting stock:", errorData);
-    throw new Error("Failed to delete stock");
-  }
-
-  const responseData = await response.json();
-  return responseData;
-};
-
-export const getCompanyProfile = async (symbol: string) => {
-  const response = await fetch(
-    `${INVOKE_URL}/getcompanyprofile?symbol=${encodeURIComponent(symbol)}`
-  );
-  const data = await response.json();
   return data;
 };
+
+export const addStockAPI = (username: string, symbol: string) =>
+  sendJSON("/addstock", "POST", { username, symbol });
+
+export const deleteStockAPI = (username: string, symbol: string) =>
+  sendJSON("/deletestock", "DELETE", { username, symbol });
+
+export const getCompanyProfile = (symbol: string) =>
+  fetchJSON(`/getcompanyprofile?symbol=${encodeURIComponent(symbol)}`);

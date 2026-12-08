@@ -11,7 +11,12 @@ const Home = () => {
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!searchQuery.trim()) return;
-    setSearchResult(await searchStocks(searchQuery));
+    try {
+      setSearchResult(await searchStocks(searchQuery));
+    } catch (error) {
+      console.error("Error searching stocks:", error);
+      setSearchResult([]);
+    }
   };
 
   return (
