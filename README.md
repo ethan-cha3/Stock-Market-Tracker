@@ -74,6 +74,8 @@ A web app for building a stock watchlist and checking live quotes and company pr
 | `npm run build`   | Type-check and build a production bundle in `dist/`  |
 | `npm run preview` | Serve the production build locally                   |
 | `npm run lint`    | Run ESLint across the project                        |
+| `npm test`        | Run the test suite once (used in CI)                 |
+| `npm run test:watch` | Run tests in watch mode during development        |
 
 ## Environment Variables
 
@@ -134,7 +136,7 @@ Quotes and profiles are returned in Finnhub's [quote](https://finnhub.io/docs/ap
 - [ ] Automatic price refresh
 - [ ] Loading and error states in the UI
 - [ ] Historical price charts on company profile pages
-- [ ] Unit and component tests
+- [ ] End-to-end tests
 
 ## Contributing
 
